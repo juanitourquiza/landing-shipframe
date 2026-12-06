@@ -427,7 +427,7 @@ export const ES: Content = {
       },
       {
         q: '¿Cómo instalo ShipFrame?',
-        a: 'Ejecuta el instalador de una línea con curl, instala el toolkit base con Homebrew (brew tap juanitourquiza/shipframe && brew install shipframe), usa npx shipframe install --<target> sin Homebrew, o clona el repositorio y corre ./install.sh con --claude, --codex, --opencode, --agents o --all. Consulta la versión instalada con shipframe --version y actualiza con shipframe upgrade (o brew upgrade shipframe). Instala el plugin Hermes Agent desde el catálogo con hermes plugins install shipframe (alternativa desde el repo: hermes plugins install juanitourquiza/shipframe). Instala la superficie Herdr por separado con herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes; docs: https://github.com/juanitourquiza/shipframe#herdr-local-workflow-plugin. Valida de forma segura con --doctor --repo-only, restaura archivos gestionados con --repair y elimina artefactos de ShipFrame con --uninstall.',
+        a: 'Ejecuta el instalador de una línea con curl, instala el toolkit base con Homebrew (brew tap juanitourquiza/shipframe && brew install shipframe), usa npx shipframe install --<target> sin Homebrew, o clona el repositorio y corre ./install.sh con --claude, --codex, --opencode, --agents o --all. Consulta la versión instalada con shipframe --version y actualiza con shipframe upgrade (o brew upgrade shipframe). Instala el plugin Hermes Agent desde el catálogo con hermes plugins install shipframe (alternativa desde el repo: hermes plugins install juanitourquiza/shipframe). Instala la superficie Herdr por separado con herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes; docs: https://github.com/juanitourquiza/shipframe/blob/main/docs/install.md#herdr-local-workflow-plugin. Valida de forma segura con --doctor --repo-only, restaura archivos gestionados con --repair y elimina artefactos de ShipFrame con --uninstall.',
       },
       {
         q: '¿Cómo activo el revisor opcional con IA para PR/MR?',
@@ -443,7 +443,7 @@ export const ES: Content = {
           },
           {
             label: 'Guía completa en el README',
-            href: 'https://github.com/juanitourquiza/shipframe#ai-prmr-reviewer-opt-in',
+            href: 'https://github.com/juanitourquiza/shipframe/blob/main/docs/pr-review.md',
           },
         ],
       },
