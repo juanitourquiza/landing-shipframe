@@ -11,8 +11,9 @@
   # Legacy /en → root (English is served at /)
   RewriteRule ^en/?$ / [R=301,L]
 
-  # Normalize /es to trailing slash
+  # Normalize /es and the guide pages to trailing slash
   RewriteRule ^es$ /es/ [R=301,L]
+  RewriteRule ^(es/)?(quickstart|agents|compare)$ /$1$2/ [R=301,L]
 
   # Serve existing files/directories as-is
   RewriteCond %{REQUEST_FILENAME} -f [OR]

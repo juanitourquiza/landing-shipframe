@@ -1,4 +1,5 @@
 import { Content } from './content.model';
+import { PAGES_ES } from './pages.es';
 
 export const ES: Content = {
   seo: {
@@ -9,6 +10,7 @@ export const ES: Content = {
       'flujo de trabajo IA, Claude Code, Codex CLI, plugin ChatGPT, OpenCode, Hermes Agent, plugin Hermes, agentes de IA, desarrollo con agentes, evidencia de release, live docs, herramientas para desarrolladores, MCP, desarrollo guiado por especificación',
     ogAlt: 'ShipFrame — flujos de trabajo de IA para equipos que planifican, prueban y publican',
   },
+  pages: PAGES_ES,
   nav: {
     skipToContent: 'Saltar al contenido',
     home: 'Inicio de ShipFrame',
@@ -25,6 +27,7 @@ export const ES: Content = {
       { id: 'proof', label: 'Pruebas' },
       { id: 'faq', label: 'FAQ' },
     ],
+    pages: { quickstart: 'Guía rápida', agents: 'Agentes', compare: 'Comparar' },
     github: 'Estrella en GitHub',
     install: 'Empezar',
     themeLight: 'Cambiar a modo claro',
@@ -227,9 +230,17 @@ export const ES: Content = {
     eyebrow: 'Instalación',
     title: 'Funcionando con un solo comando',
     subtitle:
-      'Instala ShipFrame una vez y luego activa el revisor IA: detecta GitHub Actions o GitLab CI desde el remoto del repositorio. Elige proveedor y modelo; el comentario de revisión se actualiza cuando cambia el PR/MR.',
+      'Instala con Homebrew, npm o curl y apunta ShipFrame al agente que usas: Claude Code, Codex CLI, OpenCode o cualquier agente compatible con AGENTS.md.',
+    trackers:
+      'Independiente del tracker: GitHub Issues por defecto; GitLab, Jira, Linear y ClickUp son opcionales — ClickUp ya no es obligatorio.',
+    guidesLead:
+      '¿Primera vez? Sigue la guía rápida de 5 minutos o la guía de instalación por agente.',
     reviewGuide: {
-      title: 'Activa la revisión IA en cada PR/MR',
+      title: 'Opcional: activa la revisión IA en cada PR/MR',
+      intro:
+        'Con ShipFrame instalado, activa un revisor IA que detecta GitHub Actions o GitLab CI desde el remoto del repositorio. Elige proveedor y modelo; el comentario de revisión se actualiza cuando cambia el PR/MR. Requiere secretos de CI.',
+      toggle: 'Mostrar los 4 pasos de configuración',
+      readmeLabel: 'Guía completa del revisor IA en el README',
       steps: [
         {
           title: 'Ejecuta el setup en la raíz del repositorio',
@@ -253,14 +264,19 @@ export const ES: Content = {
     },
     tabs: [
       {
+        id: 'brew',
+        label: 'Homebrew',
+        code: 'brew tap juanitourquiza/shipframe\nbrew install shipframe\nshipframe install --claude   # o --codex, --opencode, --agents, --all\nshipframe install --doctor',
+      },
+      {
         id: 'curl',
         label: 'Una línea',
         code: 'curl -fsSL https://raw.githubusercontent.com/juanitourquiza/shipframe/main/install.sh | bash',
       },
       {
-        id: 'brew',
-        label: 'Homebrew',
-        code: 'brew tap juanitourquiza/shipframe\nbrew install shipframe\nshipframe install --codex\nshipframe install --codex --codex-agents\nshipframe install --doctor --repo-only\nshipframe install --doctor',
+        id: 'npx',
+        label: 'npx',
+        code: 'npx shipframe install --claude   # o --codex, --opencode, --agents, --all\nnpx shipframe --version',
       },
       {
         id: 'hermes',
@@ -312,6 +328,11 @@ export const ES: Content = {
         tool: 'Plugin Herdr',
         skills: 'Instalación Herdr separada',
         orchestration: 'Superficie de workflow en workspaces/panes',
+      },
+      {
+        tool: 'Agentes compatibles con AGENTS.md (Cursor, Gemini CLI, GitHub Copilot, Windsurf, Cline)',
+        skills: '~/.agents/skills con --agents',
+        orchestration: 'Agent Skills / AGENTS.md',
       },
     ],
     note: 'Discovery nativo, sin lock-in: el repositorio de ShipFrame en GitHub incluye 30+ skills y packs de tecnología opcionales; Homebrew instala el toolkit estable etiquetado. El plugin Hermes Agent se instala desde el catálogo con hermes plugins install shipframe (alternativa desde el repo: hermes plugins install juanitourquiza/shipframe). El plugin Herdr se instala por separado con herdr plugin install, y el plugin ChatGPT/Codex empaqueta 24 workflows curados para uso público. ShipFrame también puede combinarse opcionalmente con Caveman para respuestas internas más concisas. Live Docs usa las versiones de dependencias del lockfile; si está conectado, Context MCP puede ofrecer documentación compatible. init-project puede sugerir su configuración según el stack detectado, pero nunca instala Context ni edita la configuración del host. La documentación oficial versionada sigue siendo la alternativa.',
@@ -393,7 +414,7 @@ export const ES: Content = {
       },
       {
         q: '¿Qué herramientas de IA soporta ShipFrame?',
-        a: 'ShipFrame funciona con Claude Code (agentes y hooks gestionados por el plugin), Codex CLI (tabla de routing en AGENTS.md sin modificar tu config.toml), el plugin público ChatGPT/Codex (24 workflows curados), OpenCode (skills enlazados y agentes convertidos que heredan tu modelo global/default salvo que lo sobrescribas), Hermes Agent (plugin nativo con entradas de solo lectura shipframe:<skill>) y Herdr como plugin local separado. Una instalación del toolkit base puede apuntar a una, varias o todas las herramientas de agente soportadas; Hermes y Herdr usan sus propios comandos de instalación de plugin.',
+        a: 'ShipFrame funciona con Claude Code (agentes y hooks gestionados por el plugin), Codex CLI (tabla de routing en AGENTS.md sin modificar tu config.toml), el plugin público ChatGPT/Codex (24 workflows curados), OpenCode (skills enlazados y agentes convertidos que heredan tu modelo global/default salvo que lo sobrescribas), Hermes Agent (plugin nativo con entradas de solo lectura shipframe:<skill>) y Herdr como plugin local separado. Los agentes que leen AGENTS.md o Agent Skills — como Cursor, Gemini CLI, GitHub Copilot, Windsurf y Cline — se cubren con el target genérico --agents, que instala en ~/.agents/skills. Una instalación del toolkit base puede apuntar a una, varias o todas las herramientas de agente soportadas; Hermes y Herdr usan sus propios comandos de instalación de plugin.',
       },
 
       {
@@ -406,7 +427,7 @@ export const ES: Content = {
       },
       {
         q: '¿Cómo instalo ShipFrame?',
-        a: 'Ejecuta el instalador de una línea con curl, instala el toolkit base con Homebrew (brew tap juanitourquiza/shipframe && brew install shipframe), o clona el repositorio y corre ./install.sh con --claude, --codex, --opencode o --all. Instala el plugin Hermes Agent desde el catálogo con hermes plugins install shipframe (alternativa desde el repo: hermes plugins install juanitourquiza/shipframe). Instala la superficie Herdr por separado con herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes; docs: https://github.com/juanitourquiza/shipframe#herdr-local-workflow-plugin. Valida de forma segura con --doctor --repo-only, restaura archivos gestionados con --repair y elimina artefactos de ShipFrame con --uninstall.',
+        a: 'Ejecuta el instalador de una línea con curl, instala el toolkit base con Homebrew (brew tap juanitourquiza/shipframe && brew install shipframe), usa npx shipframe install --<target> sin Homebrew, o clona el repositorio y corre ./install.sh con --claude, --codex, --opencode, --agents o --all. Consulta la versión instalada con shipframe --version y actualiza con shipframe upgrade (o brew upgrade shipframe). Instala el plugin Hermes Agent desde el catálogo con hermes plugins install shipframe (alternativa desde el repo: hermes plugins install juanitourquiza/shipframe). Instala la superficie Herdr por separado con herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes; docs: https://github.com/juanitourquiza/shipframe/blob/main/docs/install.md#herdr-local-workflow-plugin. Valida de forma segura con --doctor --repo-only, restaura archivos gestionados con --repair y elimina artefactos de ShipFrame con --uninstall.',
       },
       {
         q: '¿Cómo activo el revisor opcional con IA para PR/MR?',
@@ -422,7 +443,7 @@ export const ES: Content = {
           },
           {
             label: 'Guía completa en el README',
-            href: 'https://github.com/juanitourquiza/shipframe#ai-prmr-reviewer-opt-in',
+            href: 'https://github.com/juanitourquiza/shipframe/blob/main/docs/pr-review.md',
           },
         ],
       },
@@ -433,6 +454,10 @@ export const ES: Content = {
       {
         q: '¿Tengo que cambiar mi flujo de trabajo actual?',
         a: 'No. ShipFrame está diseñado en torno a tickets, ramas de Git y pull/merge requests — la forma en que ya trabajan la mayoría de los equipos. Adoptas solo las skills que quieras y el comportamiento específico del proyecto queda en perfiles opcionales.',
+      },
+      {
+        q: '¿Necesito ClickUp o un gestor de tareas específico?',
+        a: 'No. Los workflows de ShipFrame no dependen de un tracker. GitHub Issues es el predeterminado; GitLab, Jira, Linear y ClickUp son integraciones opcionales, y ClickUp ya no es obligatorio.',
       },
       {
         q: '¿Funciona con GitHub y GitLab?',
@@ -469,6 +494,14 @@ export const ES: Content = {
           { label: 'Funciones', href: '#features' },
           { label: 'Instalación', href: '#install' },
           { label: 'FAQ', href: '#faq' },
+        ],
+      },
+      {
+        title: 'Guías',
+        links: [
+          { label: 'Guía rápida', href: '/es/quickstart/' },
+          { label: 'Instalación por agente', href: '/es/agents/' },
+          { label: 'Comparar', href: '/es/compare/' },
         ],
       },
       {

@@ -1,4 +1,6 @@
-<a class="skip-link" [href]="i18n.sectionPath('main')">{{ i18n.content().nav.skipToContent }}</a>
+<a class="skip-link" [href]="i18n.pageHref(i18n.page()) + '#main'" (click)="skipToMain($event)">{{
+  i18n.content().nav.skipToContent
+}}</a>
 <app-header />
 <main id="main" tabindex="-1">
   <router-outlet />

@@ -5,7 +5,7 @@ import { SITE } from './site.config';
 
 describe('ShipFrame landing content', () => {
   it('keeps structured-data version on the single site constant', () => {
-    expect(SITE.version).toBe('1.2.0');
+    expect(SITE.version).toBe('1.3.0');
     expect(EN.demo.title).toBeTruthy();
     expect(ES.demo.title).toBeTruthy();
     expect(EN.demo.transcript).toHaveLength(6);
@@ -43,8 +43,15 @@ describe('ShipFrame landing content', () => {
       expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain(
         'shipframe install --doctor',
       );
-      expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain(
-        'shipframe install --codex --codex-agents',
+      expect(content.install.tabs[0].id).toBe('brew');
+      expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain('--agents');
+      expect(content.install.tabs.find((tab) => tab.id === 'npx')?.code).toContain(
+        'npx shipframe install --claude',
+      );
+      expect(content.install.trackers).toContain('GitHub Issues');
+      expect(content.install.trackers).toContain('ClickUp');
+      expect(content.install.targets.some((target) => target.skills.includes('--agents'))).toBe(
+        true,
       );
       expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).not.toContain(
         'shipframe install --sync-docs',
@@ -126,7 +133,7 @@ describe('ShipFrame landing content', () => {
         'pr-review-model',
         'github.com/juanitourquiza/shipframe/blob/main/.github/workflows/shipframe-review.yml',
         'github.com/juanitourquiza/shipframe/blob/main/templates/pr-review/shipframe-review.gitlab.yml.tmpl',
-        'github.com/juanitourquiza/shipframe#ai-prmr-reviewer-opt-in',
+        'github.com/juanitourquiza/shipframe/blob/main/docs/pr-review.md',
       ]) {
         expect(guideCopy.toLowerCase()).toContain(detail.toLowerCase());
       }

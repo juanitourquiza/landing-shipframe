@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RevealDirective } from '../shared/reveal.directive';
 import { IconComponent } from '../shared/icon';
 import { I18nService } from '../core/i18n/i18n.service';
-import { SITE } from '../core/site.config';
+import { SITE, withUtm } from '../core/site.config';
 
 @Component({
   selector: 'app-cta',
@@ -64,7 +64,6 @@ import { SITE } from '../core/site.config';
 export class CtaComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly c = () => this.i18n.content().cta;
-  protected readonly repo = SITE.repo;
-  protected readonly docs = SITE.docs;
+  protected readonly docs = withUtm(SITE.docs, 'cta');
   protected readonly plugin = SITE.plugin;
 }
