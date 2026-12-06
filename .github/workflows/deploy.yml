@@ -34,8 +34,9 @@ jobs:
 
       - name: Verify build output
         run: |
-          test -f dist/landing-shipframe/browser/index.html
-          test -f dist/landing-shipframe/browser/es/index.html
+          for route in "" es quickstart agents compare es/quickstart es/agents es/compare; do
+            test -f "dist/landing-shipframe/browser/${route:+$route/}index.html"
+          done
           echo "Build output verified."
 
       - name: Install sshpass
@@ -100,21 +101,8 @@ jobs:
               fi
             fi
 
-            # The directory is not writable, but rsync --inplace can still
-            # replace an existing writable index.html without creating temp
-            # files inside the directory.
-            index="$dir/index.html"
-            if [ -f "$index" ]; then
-              stat -c '%n owner=%U group=%G mode=%a' "$index" || true
-              if [ -w "$index" ]; then
-                echo "INPLACE:$dir"
-                echo "'$dir' directory is not writable; will update '$index' in place"
-                continue
-              fi
-            fi
-
-            # Neither the directory nor its index.html is writable, but the
-            # parent is. Swap the directory with a fresh one we own using
+            # The directory is not writable, but the parent is. Swap the
+            # directory with a fresh one we own using
             # renameat2(RENAME_EXCHANGE): it is atomic and only checks write
             # access on the parent when both entries share it. The old content
             # is left at a hidden .deploy-old-* path for manual cleanup.
@@ -127,6 +115,21 @@ jobs:
                 continue
               fi
               rmdir "$old_dir" 2>/dev/null || true
+            fi
+
+            # The swap is preferred because locale directories now contain
+            # nested pages (e.g. es/quickstart/) that rsync --inplace cannot
+            # create inside an unwritable directory. Fall back to updating an
+            # existing writable index.html in place; nested pages then fail
+            # loudly in the locale sync step until ownership is fixed.
+            index="$dir/index.html"
+            if [ -f "$index" ]; then
+              stat -c '%n owner=%U group=%G mode=%a' "$index" || true
+              if [ -w "$index" ]; then
+                echo "INPLACE:$dir"
+                echo "'$dir' directory is not writable; will update '$index' in place"
+                continue
+              fi
             fi
 
             # Last resort: move it aside and let rsync recreate it. This only
@@ -204,7 +207,8 @@ jobs:
           set -euo pipefail
           base="https://shipframe.hackeruna.com"
 
-          for path in "/" "/es/" "/llms.txt"; do
+          for path in "/" "/es/" "/quickstart/" "/agents/" "/compare/" \
+            "/es/quickstart/" "/es/agents/" "/es/compare/" "/llms.txt"; do
             code=$(curl --silent --show-error --max-time 30 -o /dev/null -w "%{http_code}" "$base$path")
             echo "$code  $path"
             [ "$code" = "200" ]

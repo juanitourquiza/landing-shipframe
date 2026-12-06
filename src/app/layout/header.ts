@@ -6,7 +6,8 @@ import { I18nService } from '../core/i18n/i18n.service';
 import { ThemeService } from '../core/theme/theme.service';
 import { IconComponent } from '../shared/icon';
 import { LogoComponent } from './logo';
-import { SITE } from '../core/site.config';
+import { SITE, withUtm } from '../core/site.config';
+import { GUIDE_PAGE_IDS } from '../core/pages';
 
 @Component({
   selector: 'app-header',
@@ -33,13 +34,23 @@ import { SITE } from '../core/site.config';
           <app-logo />
         </a>
 
-        <nav class="hidden items-center gap-1 lg:flex" [attr.aria-label]="nav().primaryNavigation">
+        <nav class="hidden items-center gap-1 xl:flex" [attr.aria-label]="nav().primaryNavigation">
           @for (link of nav().links; track link.id) {
             <a
               [href]="i18n.sectionPath(link.id)"
               class="text-fg-muted hover:text-fg rounded-lg px-3 py-2 text-sm font-medium transition-colors"
             >
               {{ link.label }}
+            </a>
+          }
+          <span class="bg-border-soft mx-1 h-5 w-px" aria-hidden="true"></span>
+          @for (page of guidePages; track page) {
+            <a
+              [href]="i18n.pageHref(page)"
+              [attr.aria-current]="i18n.page() === page ? 'page' : null"
+              class="text-fg-muted hover:text-fg aria-[current=page]:text-brand-600 dark:aria-[current=page]:text-brand-400 rounded-lg px-3 py-2 text-sm font-medium transition-colors"
+            >
+              {{ nav().pages[page] }}
             </a>
           }
         </nav>
@@ -82,7 +93,7 @@ import { SITE } from '../core/site.config';
           <button
             type="button"
             (click)="menuOpen.set(!menuOpen())"
-            class="text-fg-muted hover:bg-surface-2 grid size-9 place-items-center rounded-lg transition-colors lg:hidden"
+            class="text-fg-muted hover:bg-surface-2 grid size-9 place-items-center rounded-lg transition-colors xl:hidden"
             [attr.aria-expanded]="menuOpen()"
             [attr.aria-label]="nav().toggleMenu"
           >
@@ -92,7 +103,7 @@ import { SITE } from '../core/site.config';
       </div>
 
       @if (menuOpen()) {
-        <div class="bg-bg/95 border-b backdrop-blur-xl lg:hidden">
+        <div class="bg-bg/95 border-b backdrop-blur-xl xl:hidden">
           <nav
             class="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6"
             [attr.aria-label]="nav().mobileNavigation"
@@ -104,6 +115,16 @@ import { SITE } from '../core/site.config';
                 class="text-fg hover:bg-surface-2 rounded-lg px-3 py-2.5 text-sm font-medium"
               >
                 {{ link.label }}
+              </a>
+            }
+            @for (page of guidePages; track page) {
+              <a
+                [href]="i18n.pageHref(page)"
+                [attr.aria-current]="i18n.page() === page ? 'page' : null"
+                (click)="menuOpen.set(false)"
+                class="text-fg hover:bg-surface-2 rounded-lg px-3 py-2.5 text-sm font-medium"
+              >
+                {{ nav().pages[page] }}
               </a>
             }
             <a
@@ -124,7 +145,8 @@ export class HeaderComponent {
   protected readonly theme = inject(ThemeService);
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
 
-  protected readonly repo = SITE.repo;
+  protected readonly repo = withUtm(SITE.repo, 'header');
+  protected readonly guidePages = GUIDE_PAGE_IDS;
   protected readonly scrolled = signal(false);
   protected readonly menuOpen = signal(false);
 

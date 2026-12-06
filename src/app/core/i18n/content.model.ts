@@ -2,6 +2,8 @@ export type Lang = 'en' | 'es';
 
 export interface NavContent {
   links: { id: string; label: string }[];
+  /** Labels for the guide pages (quickstart, agents, compare) shown in header navigation. */
+  pages: { quickstart: string; agents: string; compare: string };
   skipToContent: string;
   home: string;
   primaryNavigation: string;
@@ -96,9 +98,14 @@ export interface InstallContent {
   targetsTitle: string;
   targetsHead: { tool: string; skills: string; orchestration: string };
   targets: { tool: string; skills: string; orchestration: string }[];
+  trackers: string;
+  guidesLead: string;
   note: string;
   reviewGuide: {
     title: string;
+    intro: string;
+    toggle: string;
+    readmeLabel: string;
     steps: (Step & { code?: string })[];
   };
 }
@@ -153,8 +160,85 @@ export interface SeoContent {
   ogAlt: string;
 }
 
+export interface GuideLink {
+  label: string;
+  href: string;
+}
+
+/** Shared shape of the localized guide pages (quickstart, agents, compare). */
+export interface GuidePageContent {
+  seo: SeoContent;
+  eyebrow: string;
+  title: string;
+  subtitle: string;
+  /** Closing "next steps" block linking to the other guides and the repository. */
+  next: { title: string; links: GuideLink[]; repo: string };
+}
+
+export interface QuickstartContent extends GuidePageContent {
+  duration: string;
+  steps: (Step & { code?: string; hint?: string })[];
+  promptsTitle: string;
+  promptsIntro: string;
+  prompts: { prompt: string; skill: string; expect: string }[];
+  promptExpectLabel: string;
+  promptSkillLabel: string;
+  trackersTitle: string;
+  trackersDesc: string;
+  updateTitle: string;
+  updateDesc: string;
+  updateCode: string;
+}
+
+export interface AgentHost {
+  id: string;
+  name: string;
+  summary: string;
+  code: string;
+  usage: string;
+  docs?: GuideLink;
+}
+
+export interface AgentsContent extends GuidePageContent {
+  hostsTitle: string;
+  installLabel: string;
+  usageLabel: string;
+  hosts: AgentHost[];
+  agentsMd: {
+    title: string;
+    desc: string;
+    code: string;
+    tools: string[];
+    toolsLabel: string;
+    note: string;
+  };
+  allTitle: string;
+  allDesc: string;
+  allCode: string;
+}
+
+export interface CompareContent extends GuidePageContent {
+  intro: string;
+  tableCaption: string;
+  aspectLabel: string;
+  tools: { name: string; href?: string }[];
+  rows: { aspect: string; values: string[] }[];
+  fitTitle: string;
+  fit: Step[];
+  disclaimer: string;
+}
+
+export interface PagesContent {
+  copy: string;
+  copied: string;
+  quickstart: QuickstartContent;
+  agents: AgentsContent;
+  compare: CompareContent;
+}
+
 export interface Content {
   seo: SeoContent;
+  pages: PagesContent;
   nav: NavContent;
   hero: HeroContent;
   demo: DemoContent;

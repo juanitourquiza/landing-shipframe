@@ -16,3 +16,32 @@ export const SITE = {
     email: 'j@hackeruna.com',
   },
 } as const;
+
+/** Placement of an outbound link, reported as `utm_campaign`. */
+export type UtmCampaign =
+  'header' | 'hero' | 'install' | 'faq' | 'cta' | 'footer' | 'quickstart' | 'compare' | 'agents';
+
+const UTM_SOURCE = 'shipframe-landing';
+const UTM_MEDIUM = 'referral';
+const TRACKED_GITHUB_OWNER = '/juanitourquiza/';
+
+/**
+ * Adds landing-page UTM parameters to outbound links that point at the maintainer's GitHub
+ * repositories (github.com/juanitourquiza/*) so GitHub traffic can attribute the referral.
+ * Every other URL (relative paths, mailto:, third-party sites) is returned unchanged.
+ */
+export function withUtm(href: string, campaign: UtmCampaign): string {
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return href;
+  }
+  if (url.hostname !== 'github.com' || !url.pathname.startsWith(TRACKED_GITHUB_OWNER)) {
+    return href;
+  }
+  url.searchParams.set('utm_source', UTM_SOURCE);
+  url.searchParams.set('utm_medium', UTM_MEDIUM);
+  url.searchParams.set('utm_campaign', campaign);
+  return url.toString();
+}

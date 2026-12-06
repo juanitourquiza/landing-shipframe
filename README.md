@@ -11,6 +11,8 @@ Built with **Angular 22** (standalone, signals, zoneless), **Tailwind CSS v4**, 
 ## ✨ Features
 
 - **Bilingual** — English (`/`) and Spanish (`/es`) on separate, indexable URLs with `hreflang` alternates. `/en` remains a legacy redirect to `/`.
+- **Guide pages** — `/quickstart/`, `/agents/` and `/compare/` (plus `/es/…`) are prerendered with their own title, description, canonical, `hreflang` and Open Graph tags. Page copy lives in `src/app/core/i18n/pages.{en,es}.ts`.
+- **Referral attribution** — outbound links to `github.com/juanitourquiza/*` get `utm_source=shipframe-landing&utm_medium=referral&utm_campaign=<section>` via `withUtm()` in `site.config.ts`.
 - **Dark & light mode** — respects `prefers-color-scheme`, persists choice in `localStorage`, and supports a `?theme=dark|light` deep-link override.
 - **Fully responsive** — mobile-first, no horizontal overflow.
 - **SEO / AEO / GEO optimized:**
@@ -55,8 +57,10 @@ The prerendered site is emitted to:
 
 ```
 dist/landing-shipframe/browser/
-├── index.html          # English (prerendered)
-├── es/index.html       # Spanish (prerendered)
+├── index.html          # English home (prerendered)
+├── quickstart/ agents/ compare/   # English guide pages (index.html each)
+├── es/index.html       # Spanish home (prerendered)
+├── es/quickstart/ es/agents/ es/compare/   # Spanish guide pages
 ├── og-image.png
 ├── robots.txt
 ├── sitemap.xml
@@ -107,7 +111,7 @@ src/
 │   ├── layout/          # header, footer, logo
 │   ├── sections/        # hero, trust, lifecycle, problem, features, install, audience, faq, cta
 │   ├── shared/          # icon, copy-button, reveal directive
-│   └── pages/home/      # page composing all sections
+│   └── pages/           # home (all sections) + quickstart, agents, compare guides
 ├── index.html
 └── styles.scss          # global tokens + theme variables
 design/og-image.svg      # source for the Open Graph image

@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { IconComponent } from '../shared/icon';
 import { CopyButtonComponent } from '../shared/copy-button';
 import { I18nService } from '../core/i18n/i18n.service';
-import { SITE } from '../core/site.config';
+import { SITE, withUtm } from '../core/site.config';
 
 @Component({
   selector: 'app-hero',
@@ -134,7 +134,7 @@ import { SITE } from '../core/site.config';
 export class HeroComponent {
   protected readonly i18n = inject(I18nService);
   protected readonly hero = () => this.i18n.content().hero;
-  protected readonly repo = SITE.repo;
+  protected readonly repo = withUtm(SITE.repo, 'hero');
   protected readonly cmd = SITE.installCmd;
 
   protected readonly logLines = [

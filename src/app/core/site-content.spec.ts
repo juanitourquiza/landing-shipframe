@@ -43,8 +43,15 @@ describe('ShipFrame landing content', () => {
       expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain(
         'shipframe install --doctor',
       );
-      expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain(
-        'shipframe install --codex --codex-agents',
+      expect(content.install.tabs[0].id).toBe('brew');
+      expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).toContain('--agents');
+      expect(content.install.tabs.find((tab) => tab.id === 'npx')?.code).toContain(
+        'npx shipframe install --claude',
+      );
+      expect(content.install.trackers).toContain('GitHub Issues');
+      expect(content.install.trackers).toContain('ClickUp');
+      expect(content.install.targets.some((target) => target.skills.includes('--agents'))).toBe(
+        true,
       );
       expect(content.install.tabs.find((tab) => tab.id === 'brew')?.code).not.toContain(
         'shipframe install --sync-docs',

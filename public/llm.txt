@@ -12,7 +12,8 @@ To enable automatic AI PR/MR review, run `shipframe install --codex --pr-review 
 
 - **Name:** ShipFrame
 - **What it is:** AI coding workflow toolkit / developer tool
-- **Supported tools:** Claude Code (plugin-managed agents + hooks and /shipframe:<skill> commands), Codex CLI (/skills picker, routing table, and opt-in native subagents without changing user-owned config.toml), ChatGPT/Codex plugin (24 curated public skills), OpenCode (native skill discovery plus converted agents that inherit the global/default model unless overridden), Hermes Agent plugin (native, read-only `shipframe:<skill>` entries; catalog install with `hermes plugins install shipframe`), Herdr plugin (`herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes`)
+- **Supported tools:** Claude Code (plugin-managed agents + hooks and /shipframe:<skill> commands), Codex CLI (/skills picker, routing table, and opt-in native subagents without changing user-owned config.toml), ChatGPT/Codex plugin (24 curated public skills), OpenCode (native skill discovery plus converted agents that inherit the global/default model unless overridden), Hermes Agent plugin (native, read-only `shipframe:<skill>` entries; catalog install with `hermes plugins install shipframe`), Herdr plugin (`herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes`), AGENTS.md-compatible agents such as Cursor, Gemini CLI, GitHub Copilot, Windsurf and Cline (`shipframe install --agents`, installs to `~/.agents/skills`)
+- **Issue trackers:** tracker-agnostic — GitHub Issues by default; GitLab, Jira, Linear and ClickUp optional (ClickUp not required)
 - **License:** MIT (free for personal and commercial use)
 - **Platforms:** macOS, Linux
 - **Repository:** https://github.com/juanitourquiza/shipframe
@@ -29,10 +30,20 @@ Install once. Open `/skills`. Use ShipFrame workflows directly.
 - Homebrew: `brew tap juanitourquiza/shipframe && brew install shipframe && shipframe install --codex`
 - Hermes Agent plugin: `hermes plugins install shipframe` (repository fallback: `hermes plugins install juanitourquiza/shipframe`)
 - Herdr plugin: `herdr plugin install juanitourquiza/shipframe/herdr-plugin --yes`
-- Targets: `./install.sh --claude`, `--codex`, `--opencode`, or `--all`
+- npm: `npx shipframe install --<target>` (for example `npx shipframe install --claude`)
+- Targets: `./install.sh --claude`, `--codex`, `--opencode`, `--agents` (AGENTS.md / Agent Skills, `~/.agents/skills`), or `--all`
+- Version and updates: `shipframe --version`, `shipframe upgrade`, or `brew upgrade shipframe` for Homebrew installs
 - Safe checks and maintenance: `./install.sh --doctor --repo-only`, `./install.sh --repair --all`, `./install.sh --uninstall --all --yes`
 - Native discovery, no lock-in: Claude plugin marketplace support with `/shipframe:code-review`, Codex CLI `/skills` then `$code-review`, the public ChatGPT/Codex plugin with 24 curated workflows, OpenCode native skill discovery after `shipframe install --opencode`, Hermes Agent native `shipframe:<skill>` entries, and Herdr as a separate plugin surface.
 - Optional companion: ShipFrame can be paired with Caveman for more concise internal agent responses, but Caveman is not required or installed automatically.
+
+## v1.3.0 capabilities
+
+- **Tracker-agnostic workflows:** GitHub Issues is the default tracker; GitLab, Jira, Linear and ClickUp are optional integrations. ClickUp is no longer required.
+- **Generic `--agents` target:** `shipframe install --agents` installs skills to `~/.agents/skills` for agents that read AGENTS.md or Agent Skills, such as Cursor, Gemini CLI, GitHub Copilot, Windsurf and Cline.
+- **npm install:** `npx shipframe install --<target>` (for example `npx shipframe install --claude`) installs without Homebrew.
+- **Version and upgrade commands:** `shipframe --version` prints the installed version and `shipframe upgrade` updates in place; Homebrew users can run `brew upgrade shipframe`.
+- **Release-tag installs:** installs can be pinned to a tagged `vX.Y.Z` release (see the README for the exact options).
 
 ## What's inside
 
@@ -51,6 +62,12 @@ Install once. Open `/skills`. Use ShipFrame workflows directly.
 - [MIT License](https://github.com/juanitourquiza/shipframe/blob/main/LICENSE): licensing terms.
 - [Landing — English](https://shipframe.hackeruna.com/): product overview, lifecycle, features, install and FAQ.
 - [Landing — Español](https://shipframe.hackeruna.com/es/): resumen del producto, ciclo, funciones, instalación y preguntas frecuentes.
+- [Quickstart — English](https://shipframe.hackeruna.com/quickstart/): 5-minute guide — install, connect your agent, and the first three prompts ("plan this issue", "implement task #12", "review my changes") with the expected output.
+- [Guía rápida — Español](https://shipframe.hackeruna.com/es/quickstart/): guía de 5 minutos — instalar, conectar el agente y los tres primeros prompts.
+- [Agents — English](https://shipframe.hackeruna.com/agents/): per-agent install for Claude Code, Codex CLI, OpenCode, Hermes Agent, Herdr, the ChatGPT/Codex plugin and AGENTS.md-compatible agents via `--agents`.
+- [Agentes — Español](https://shipframe.hackeruna.com/es/agents/): instalación por agente, incluidos los agentes compatibles con AGENTS.md vía `--agents`.
+- [Compare — English](https://shipframe.hackeruna.com/compare/): how ShipFrame fits with GitHub Spec Kit, OpenSpec and loose prompt/skill collections.
+- [Comparar — Español](https://shipframe.hackeruna.com/es/compare/): cómo encaja ShipFrame con GitHub Spec Kit, OpenSpec y colecciones de prompts/skills.
 
 ## Frequently asked questions
 
@@ -59,6 +76,7 @@ Install once. Open `/skills`. Use ShipFrame workflows directly.
 - **Do ShipFrame skills appear in /skills?** Yes in Codex after `shipframe install --codex`; Claude uses `/shipframe:<skill>` commands such as `/shipframe:code-review`; OpenCode loads skills through its native skill tool, Hermes registers `shipframe:<skill>`, and Herdr installs separately.
 - **Is it free?** Yes, it is open source under the MIT License.
 - **Does it work with GitHub and GitLab?** Yes — Draft Pull Requests on GitHub (gh CLI) and Draft Merge Requests on GitLab (glab CLI); the provider is auto-detected from the origin remote.
+- **Do I need ClickUp or a specific tracker?** No — workflows are tracker-agnostic; GitHub Issues is the default and GitLab, Jira, Linear and ClickUp are optional.
 - **Do I have to change my workflow?** No — it is designed around tickets, Git branches and pull/merge requests, and you adopt only the skills you want.
 
 ## Proof before claims

@@ -2,6 +2,7 @@ import { DOCUMENT, Injectable, inject } from '@angular/core';
 import { Meta, Title } from '@angular/platform-browser';
 import { Content, Lang } from '../i18n/content.model';
 import { SITE } from '../site.config';
+import { PageId, publicPath } from '../pages';
 
 export const SITE_URL = SITE.url;
 const OG_IMAGE = SITE.ogImage;
@@ -12,14 +13,14 @@ export class SeoService {
   private readonly meta = inject(Meta);
   private readonly document = inject(DOCUMENT);
 
-  /** English is served at the root; Spanish at /es/. */
-  private urlFor(lang: Lang): string {
-    return lang === 'es' ? `${SITE_URL}/es/` : `${SITE_URL}/`;
+  /** English is served at the root; Spanish at /es/. Guide pages live below each locale. */
+  private urlFor(lang: Lang, page: PageId = 'home'): string {
+    return `${SITE_URL}${publicPath(lang, page)}`;
   }
 
-  update(lang: Lang, content: Content): void {
-    const { seo } = content;
-    const url = this.urlFor(lang);
+  update(lang: Lang, content: Content, page: PageId = 'home'): void {
+    const seo = page === 'home' ? content.seo : content.pages[page].seo;
+    const url = this.urlFor(lang, page);
 
     this.title.setTitle(seo.title);
     this.document.documentElement.setAttribute('lang', lang);
@@ -30,7 +31,7 @@ export class SeoService {
     this.setName('robots', 'index, follow, max-image-preview:large');
 
     // Open Graph
-    this.setProperty('og:type', 'website');
+    this.setProperty('og:type', page === 'home' ? 'website' : 'article');
     this.setProperty('og:site_name', 'ShipFrame');
     this.setProperty('og:title', seo.title);
     this.setProperty('og:description', seo.description);
@@ -48,8 +49,8 @@ export class SeoService {
     this.setName('twitter:image:alt', seo.ogAlt);
 
     this.setCanonical(url);
-    this.setAlternates();
-    this.setJsonLd(lang, content);
+    this.setAlternates(page);
+    this.setJsonLd(lang, content, page);
   }
 
   private setName(name: string, contentValue: string): void {
@@ -70,15 +71,15 @@ export class SeoService {
     link.setAttribute('href', url);
   }
 
-  private setAlternates(): void {
+  private setAlternates(page: PageId): void {
     this.document.head
       .querySelectorAll('link[rel="alternate"][hreflang]')
       .forEach((el) => el.remove());
 
     const alternates: { hreflang: string; href: string }[] = [
-      { hreflang: 'en', href: `${SITE_URL}/` },
-      { hreflang: 'es', href: `${SITE_URL}/es/` },
-      { hreflang: 'x-default', href: `${SITE_URL}/` },
+      { hreflang: 'en', href: this.urlFor('en', page) },
+      { hreflang: 'es', href: this.urlFor('es', page) },
+      { hreflang: 'x-default', href: this.urlFor('en', page) },
     ];
 
     for (const alt of alternates) {
@@ -90,8 +91,8 @@ export class SeoService {
     }
   }
 
-  private setJsonLd(lang: Lang, content: Content): void {
-    const url = this.urlFor(lang);
+  private setJsonLd(lang: Lang, content: Content, page: PageId): void {
+    const url = this.urlFor(lang, 'home');
 
     const softwareApp = {
       '@context': 'https://schema.org',
@@ -132,7 +133,30 @@ export class SeoService {
     };
 
     this.writeJsonLd('ld-app', softwareApp);
-    this.writeJsonLd('ld-faq', faqPage);
+
+    if (page === 'home') {
+      this.removeJsonLd('ld-page');
+      this.writeJsonLd('ld-faq', faqPage);
+      return;
+    }
+
+    // Guide pages describe themselves as a WebPage of the site; the FAQ lives on the home page.
+    const pageSeo = content.pages[page].seo;
+    this.removeJsonLd('ld-faq');
+    this.writeJsonLd('ld-page', {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: pageSeo.title,
+      description: pageSeo.description,
+      url: this.urlFor(lang, page),
+      inLanguage: lang,
+      isPartOf: { '@type': 'WebSite', name: 'ShipFrame', url },
+      about: { '@type': 'SoftwareApplication', name: 'ShipFrame', url },
+    });
+  }
+
+  private removeJsonLd(id: string): void {
+    this.document.getElementById(id)?.remove();
   }
 
   private writeJsonLd(id: string, data: unknown): void {

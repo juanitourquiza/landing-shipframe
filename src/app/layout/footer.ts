@@ -3,7 +3,7 @@ import { Component, inject } from '@angular/core';
 import { I18nService } from '../core/i18n/i18n.service';
 import { IconComponent } from '../shared/icon';
 import { LogoComponent } from './logo';
-import { SITE } from '../core/site.config';
+import { SITE, withUtm } from '../core/site.config';
 
 @Component({
   selector: 'app-footer',
@@ -83,7 +83,7 @@ import { SITE } from '../core/site.config';
 export class FooterComponent {
   private readonly i18n = inject(I18nService);
 
-  protected readonly repo = SITE.repo;
+  protected readonly repo = withUtm(SITE.repo, 'footer');
   protected readonly email = SITE.author.email;
   protected readonly hackeruna = SITE.author.url;
   protected readonly year = new Date().getFullYear();
@@ -91,6 +91,6 @@ export class FooterComponent {
   protected readonly footer = () => this.i18n.content().footer;
 
   protected linkHref(href: string): string {
-    return href.startsWith('#') ? this.i18n.sectionPath(href.slice(1)) : href;
+    return href.startsWith('#') ? this.i18n.sectionPath(href.slice(1)) : withUtm(href, 'footer');
   }
 }

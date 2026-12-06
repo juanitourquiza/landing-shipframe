@@ -36,7 +36,7 @@ gh secret set CLOUDWAYS_SSH_PASSWORD --repo juanitourquiza/landing-shipframe   #
 ## How it works
 
 1. `npm ci` → `npm run build` produces `dist/landing-shipframe/browser/`.
-2. A preflight SSH step checks that the deploy user can write inside `en/` and `es/`. rsync needs to create temporary files inside each destination directory, so a locale directory owned by another account blocks the whole deploy. The preflight tries, in order: `chmod` when the deploy user owns the directory, passwordless `sudo` when available, an in-place `index.html` update when only the file is writable, and finally an atomic `renameat2(RENAME_EXCHANGE)` swap with a fresh directory the deploy user owns. The swap only needs write access to the parent (`public_html`) and leaves the previous content at a hidden `.deploy-old-<dir>-<timestamp>` path, which is excluded from future rsync runs and can be removed later as the master user. If none applies, the step fails with the exact ownership it found.
+2. A preflight SSH step checks that the deploy user can write inside `en/` and `es/`. rsync needs to create temporary files inside each destination directory, so a locale directory owned by another account blocks the whole deploy. The preflight tries, in order: `chmod` when the deploy user owns the directory, passwordless `sudo` when available, an atomic `renameat2(RENAME_EXCHANGE)` swap with a fresh directory the deploy user owns, and finally an in-place `index.html` update when only the file is writable. The swap only needs write access to the parent (`public_html`) and leaves the previous content at a hidden `.deploy-old-<dir>-<timestamp>` path, which is excluded from future rsync runs and can be removed later as the master user. The swap is tried before the in-place update because `es/` now contains nested guide pages (`es/quickstart/`, `es/agents/`, `es/compare/`) that rsync cannot create inside an unwritable directory; the in-place fallback only refreshes `es/index.html`, so the locale sync fails loudly until ownership is fixed. If none applies, the step fails with the exact ownership it found.
 3. The site root (including the hidden `.htaccess`) is synced with:
    ```
    rsync -rlvz --delete --exclude='.well-known' --exclude='/.deploy-old-*' \
@@ -44,10 +44,10 @@ gh secret set CLOUDWAYS_SSH_PASSWORD --repo juanitourquiza/landing-shipframe   #
      -e "sshpass -e ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no" \
      dist/landing-shipframe/browser/ user@host:public_html/
    ```
-   `--delete` keeps the web root clean; `.well-known` is preserved for SSL/ACME, and deploy backups under `.deploy-*` are protected. `en/` and `es/` are synced separately: normal rsync when writable, or `--inplace` (without `--delete`) when only the prerendered HTML can be replaced.
-4. A production smoke check requires `/`, `/es/`, and `/llms.txt` to return `200`, confirms `llms.txt` publishes the expected current version, and fetches every local JS/CSS asset referenced by `/` and `/es/` to require `200`. A failed route, stale version, or missing asset fails the deployment workflow.
+   `--delete` keeps the web root clean; `.well-known` is preserved for SSL/ACME, and deploy backups under `.deploy-*` are protected. English guide pages (`quickstart/`, `agents/`, `compare/`) are ordinary top-level directories and ship with this root sync. `en/` and `es/` (including `es/quickstart/`, `es/agents/`, `es/compare/`) are synced separately: normal rsync when writable, or `--inplace` (without `--delete`) when only the prerendered HTML can be replaced.
+4. A production smoke check requires `/`, `/es/`, every guide page (`/quickstart/`, `/agents/`, `/compare/` and their `/es/` versions), and `/llms.txt` to return `200`, confirms `llms.txt` publishes the expected current version, and fetches every local JS/CSS asset referenced by `/` and `/es/` to require `200`. A failed route, stale version, or missing asset fails the deployment workflow.
 
-Pull requests run `npm ci`, `npm test -- --watch=false`, `npm run build`, and verify the prerendered English/Spanish routes plus the versioned `llms.txt` artifact before merge.
+Pull requests run `npm ci`, `npm test -- --watch=false`, `npm run build`, and verify every prerendered English/Spanish route (home and guide pages, each with its own canonical URL) plus the versioned `llms.txt` artifact before merge.
 
 ## Cloudways notes (important)
 

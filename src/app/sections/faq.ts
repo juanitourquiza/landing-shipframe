@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { RevealDirective } from '../shared/reveal.directive';
 import { IconComponent } from '../shared/icon';
 import { I18nService } from '../core/i18n/i18n.service';
+import { withUtm } from '../core/site.config';
 
 @Component({
   selector: 'app-faq',
@@ -45,7 +46,7 @@ import { I18nService } from '../core/i18n/i18n.service';
                       <li>
                         <a
                           class="text-brand-600 dark:text-brand-400 underline underline-offset-4"
-                          [href]="link.href"
+                          [href]="href(link.href)"
                           target="_blank"
                           rel="noopener noreferrer"
                         >
@@ -73,4 +74,5 @@ import { I18nService } from '../core/i18n/i18n.service';
 export class FaqComponent {
   private readonly i18n = inject(I18nService);
   protected readonly c = () => this.i18n.content().faq;
+  protected readonly href = (url: string) => withUtm(url, 'faq');
 }
