@@ -1,0 +1,1 @@
+ShipFrame brings AI coding work into a repeatable loop: plan, implement, verify, review, and ship—with the evidence to back it up. This is a clearly labelled illustrative explainer, not a live product recording.

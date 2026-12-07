@@ -19,7 +19,16 @@ export const SITE = {
 
 /** Placement of an outbound link, reported as `utm_campaign`. */
 export type UtmCampaign =
-  'header' | 'hero' | 'install' | 'faq' | 'cta' | 'footer' | 'quickstart' | 'compare' | 'agents';
+  | 'header'
+  | 'hero'
+  | 'install'
+  | 'faq'
+  | 'cta'
+  | 'footer'
+  | 'quickstart'
+  | 'compare'
+  | 'agents'
+  | 'demo-real-run';
 
 const UTM_SOURCE = 'shipframe-landing';
 const UTM_MEDIUM = 'referral';

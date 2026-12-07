@@ -53,10 +53,27 @@ export const EN: Content = {
     ],
   },
   demo: {
-    eyebrow: 'Watch the overview',
-    title: 'See the ShipFrame workflow at a glance',
+    eyebrow: 'Watch it work',
+    title: 'See ShipFrame on a real issue',
     subtitle:
-      'A 30-second animated overview of the landing page, an illustrative terminal, workflow stages, and verification evidence.',
+      'First a real recorded run on a public repo, then a 30-second animated overview and an illustrative workflow animation.',
+    real: {
+      title: 'A real run, unedited',
+      subtitle:
+        'ShipFrame installed with npx, then Codex fixes a real GitHub issue test-first and opens a draft PR with the red and green test output as evidence. Recorded in a clean profile and sped up 1.6×.',
+      playerLabel: 'Real recording: ShipFrame and Codex fix issue #1 of shipframe-demo test-first',
+      stepsLabel: 'What happens in the recording',
+      steps: [
+        'Clone the public shipframe-demo repo and run npx shipframe@latest install --agents (skills plus the AGENTS.md workflow block).',
+        'Read issue #1: the task list shows low-priority tasks first.',
+        'Codex follows the ShipFrame bug workflow: it adds a failing regression test, shows it failing, makes the smallest fix, and runs npm test until all four tests pass.',
+        'It reviews its own diff and writes a PR description with the real failing and passing test output.',
+        'The change is committed, pushed and opened as a draft pull request.',
+      ],
+      issueLabel: 'Issue #1',
+      prLabel: 'The resulting draft PR',
+      repoLabel: 'Try it on the demo repo',
+    },
     playerLabel: 'ShipFrame product overview video',
     transcriptLabel: 'Read the visual description',
     transcriptNotice:

@@ -32,8 +32,20 @@ export interface HeroContent {
   metrics: { value: string; label: string }[];
 }
 
+export interface RealRunContent {
+  title: string;
+  subtitle: string;
+  playerLabel: string;
+  stepsLabel: string;
+  steps: string[];
+  issueLabel: string;
+  prLabel: string;
+  repoLabel: string;
+}
+
 export interface DemoContent {
   eyebrow: string;
+  real: RealRunContent;
   title: string;
   subtitle: string;
   playerLabel: string;

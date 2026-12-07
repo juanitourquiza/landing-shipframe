@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=1920, height=1080">
+    <title>ShipFrame — simulated explainer</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #0b1020; color: #f8fafc; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+      #root { position: relative; width: 100%; height: 100%; overflow: hidden; background: radial-gradient(ellipse at 50% 46%, #172441 0%, #0b1020 70%); }
+      .clip { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 100px 150px; }
+      .notice { position: absolute; top: 42px; left: 50%; transform: translateX(-50%); border: 1px solid #fbbf24; color: #fde68a; background: #422006; border-radius: 999px; padding: 14px 26px; font-size: 22px; font-weight: 700; letter-spacing: .08em; }
+      #poster-hold img { width: 100%; height: 100%; object-fit: cover; }
+      .brand { width: 150px; height: 150px; margin-bottom: 38px; }
+      h1 { font-size: 72px; line-height: 1.1; text-align: center; max-width: 1300px; margin: 0 0 30px; letter-spacing: -.035em; }
+      .sub { font-size: 32px; color: #cbd5e1; text-align: center; margin: 0; }
+      .eyebrow { color: #7dd3fc; font-size: 24px; font-weight: 700; text-transform: uppercase; letter-spacing: .15em; margin-bottom: 26px; }
+      .steps { display: flex; gap: 24px; align-items: center; margin-top: 65px; }
+      .step { font-size: 36px; font-weight: 700; background: #111b31; border: 1px solid #334155; border-radius: 20px; padding: 28px 38px; box-shadow: 0 15px 45px #02061780; }
+      .arrow { color: #38bdf8; font-size: 38px; }
+      .footer { position: absolute; bottom: 48px; font-size: 22px; color: #94a3b8; }
+      .actions { margin-top: 42px; display: flex; gap: 22px; }
+      .action { padding: 20px 28px; border-radius: 16px; font-size: 27px; font-weight: 700; background: linear-gradient(110deg,#2563eb,#06b6d4); }
+      .repo { font-size: 24px; color: #bae6fd; margin-top: 28px; }
+      .glow { position: absolute; width: 680px; height: 680px; border-radius: 50%; background: #2563eb25; filter: blur(100px); }
+    </style>
+  </head>
+  <body>
+    <div data-hf-id="hf-aqqh" id="root" data-composition-id="shipframe" data-start="0" data-width="1920" data-height="1080" data-duration="19">
+      <section id="poster-hold" class="clip" data-start="0" data-duration="1"><img src="assets/shipframe-simulation-poster.png" alt=""/></section>
+      <section data-hf-id="hf-215g" id="opening" class="clip scene" data-start="1" data-duration="4"><div data-hf-id="hf-2s7n" class="glow"></div><div data-hf-id="hf-3r1p" class="notice">SIMULATED EXPLAINER · NOT A LIVE SESSION</div><img data-hf-id="hf-vrqp" class="brand" src="assets/shipframe-mark.svg" alt=""><h1 data-hf-id="hf-9qhw">AI coding workflows for teams that plan, prove and ship.</h1><p data-hf-id="hf-30um" class="sub">A repeatable path from request to release evidence.</p><div data-hf-id="hf-8x6c" class="footer">Illustrative animation · no product session recorded</div></section>
+      <section data-hf-id="hf-k7ce" id="plan" class="clip scene" data-start="5" data-duration="5"><div data-hf-id="hf-w7z5" class="notice">SIMULATED EXPLAINER · NOT A LIVE SESSION</div><p data-hf-id="hf-4r6x" class="eyebrow">Turn a request into structured work</p><h1 data-hf-id="hf-d662">Plan. Implement.</h1><div data-hf-id="hf-70xd" class="steps"><div data-hf-id="hf-23ij" class="step">Request</div><div data-hf-id="hf-drib" class="arrow">→</div><div data-hf-id="hf-qr9p" class="step">Plan</div><div data-hf-id="hf-yhhf" class="arrow">→</div><div data-hf-id="hf-4wvr" class="step">Implement</div></div><div data-hf-id="hf-dsyx" class="footer">ShipFrame workflow concept · illustrative stages</div></section>
+      <section data-hf-id="hf-2xsp" id="evidence" class="clip scene" data-start="10" data-duration="5"><div data-hf-id="hf-xew8" class="notice">SIMULATED EXPLAINER · NOT A LIVE SESSION</div><p data-hf-id="hf-n0oz" class="eyebrow">Make delivery evidence part of the work</p><h1 data-hf-id="hf-rfxt">Verify. Review. Ship.</h1><div data-hf-id="hf-y0yt" class="steps"><div data-hf-id="hf-990n" class="step">Verify</div><div data-hf-id="hf-y36e" class="arrow">→</div><div data-hf-id="hf-r4z2" class="step">Review</div><div data-hf-id="hf-xovd" class="arrow">→</div><div data-hf-id="hf-qq4c" class="step">Release evidence</div></div><div data-hf-id="hf-2bq8" class="footer">Lifecycle summary · not a completed run</div></section>
+      <section data-hf-id="hf-9xac" id="outro" class="clip scene" data-start="15" data-duration="4"><div data-hf-id="hf-x0l7" class="notice">SIMULATED EXPLAINER · NOT A LIVE SESSION</div><h1 data-hf-id="hf-jzed">ShipFrame</h1><p data-hf-id="hf-2x1v" class="sub">Plan, prove and ship.</p><div data-hf-id="hf-zgc1" class="actions"><div data-hf-id="hf-dg5a" class="action">Install with Homebrew</div><div data-hf-id="hf-19n1" class="action">Visit &amp; star on GitHub</div></div><p data-hf-id="hf-toyt" class="repo">github.com/juanitourquiza/shipframe</p><div data-hf-id="hf-89hx" class="footer">Illustrative animation · calls to action are not clickable in this video</div></section>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const sceneStarts = [1, 5, 10, 15];
+      gsap.utils.toArray('.scene').forEach((scene, i) => {
+        const inner = scene.querySelectorAll('.brand, h1, .sub, .eyebrow, .steps, .actions, .repo');
+        tl.fromTo(inner, { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.12, ease: 'power2.out' }, sceneStarts[i] + 0.15);
+      });
+      window.__timelines['shipframe'] = tl;
+    </script>
+  </body>
+</html>
