@@ -1,6 +1,7 @@
 import { Component, PLATFORM_ID, inject, input, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { IconComponent } from './icon';
+import { AnalyticsService } from '../core/analytics/analytics';
 
 @Component({
   selector: 'app-copy-button',
@@ -20,6 +21,7 @@ import { IconComponent } from './icon';
 })
 export class CopyButtonComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  private readonly analytics = inject(AnalyticsService);
 
   readonly text = input.required<string>();
   readonly label = input<string>('Copy');
@@ -41,6 +43,7 @@ export class CopyButtonComponent {
       document.execCommand('copy');
       area.remove();
     }
+    this.analytics.track('copy_command', { command: this.text().split('\n')[0].slice(0, 100) });
     this.copied.set(true);
     setTimeout(() => this.copied.set(false), 2000);
   }

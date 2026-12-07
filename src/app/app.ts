@@ -6,6 +6,7 @@ import { filter } from 'rxjs';
 import { I18nService, isLang } from './core/i18n/i18n.service';
 import { SeoService } from './core/seo/seo.service';
 import { ThemeService } from './core/theme/theme.service';
+import { AnalyticsService } from './core/analytics/analytics';
 import { isPageId } from './core/pages';
 import { HeaderComponent } from './layout/header';
 import { FooterComponent } from './layout/footer';
@@ -23,9 +24,11 @@ export class App {
   private readonly seo = inject(SeoService);
   private readonly theme = inject(ThemeService);
   private readonly document = inject(DOCUMENT);
+  private readonly analytics = inject(AnalyticsService);
 
   constructor() {
     this.theme.init();
+    this.analytics.listen();
 
     this.router.events
       .pipe(
@@ -65,12 +68,9 @@ export class App {
       this.firstNavigation = false;
       return;
     }
-    const win = this.document.defaultView as (Window & { dataLayer?: unknown[] }) | null;
-    if (!win || !Array.isArray(win.dataLayer)) return;
-    win.dataLayer.push({
-      event: 'virtual_page_view',
+    this.analytics.track('virtual_page_view', {
       page_path: path,
-      page_location: win.location.href,
+      page_location: this.document.defaultView?.location.href ?? path,
       page_title: this.document.title,
     });
   }
