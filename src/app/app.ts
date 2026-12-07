@@ -32,7 +32,10 @@ export class App {
         filter((e): e is NavigationEnd => e instanceof NavigationEnd),
         takeUntilDestroyed(),
       )
-      .subscribe(() => this.syncFromRoute());
+      .subscribe((event) => {
+        this.syncFromRoute();
+        this.trackPageView(event.urlAfterRedirects);
+      });
   }
 
   private syncFromRoute(): void {
@@ -48,6 +51,28 @@ export class App {
       this.i18n.setPage(page);
       this.seo.update(lang, this.i18n.content(), page);
     }
+  }
+
+  private firstNavigation = true;
+
+  /**
+   * Google Tag Manager records the first page load itself. In-app navigations (EN/ES
+   * pages, guides) push a `virtual_page_view` so a GTM trigger can count them too.
+   * Runs only in the browser: prerendering has no `window.dataLayer`.
+   */
+  private trackPageView(path: string): void {
+    if (this.firstNavigation) {
+      this.firstNavigation = false;
+      return;
+    }
+    const win = this.document.defaultView as (Window & { dataLayer?: unknown[] }) | null;
+    if (!win || !Array.isArray(win.dataLayer)) return;
+    win.dataLayer.push({
+      event: 'virtual_page_view',
+      page_path: path,
+      page_location: win.location.href,
+      page_title: this.document.title,
+    });
   }
 
   /**
