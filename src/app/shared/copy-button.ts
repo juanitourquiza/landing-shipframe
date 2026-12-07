@@ -33,6 +33,8 @@ export class CopyButtonComponent {
     if (!this.isBrowser) {
       return;
     }
+    // Track the intent first: the clipboard promise can stay pending without focus.
+    this.analytics.track('copy_command', { command: this.text().split('\n')[0].slice(0, 100) });
     try {
       await navigator.clipboard.writeText(this.text());
     } catch {
@@ -43,7 +45,6 @@ export class CopyButtonComponent {
       document.execCommand('copy');
       area.remove();
     }
-    this.analytics.track('copy_command', { command: this.text().split('\n')[0].slice(0, 100) });
     this.copied.set(true);
     setTimeout(() => this.copied.set(false), 2000);
   }
