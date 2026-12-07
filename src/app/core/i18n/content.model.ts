@@ -65,11 +65,19 @@ export interface Step {
   desc: string;
 }
 
+export interface ArchitectureContent {
+  title: string;
+  subtitle: string;
+  alt: string;
+  points: string[];
+}
+
 export interface LifecycleContent {
   eyebrow: string;
   title: string;
   subtitle: string;
   steps: Step[];
+  architecture: ArchitectureContent;
 }
 
 export interface ProblemContent {
