@@ -14,7 +14,7 @@ import { Component, input } from '@angular/core';
         aria-hidden="true"
       />
       @if (showWordmark()) {
-        <span class="text-fg text-lg">ShipFrame</span>
+        <span class="text-fg text-lg font-bold">Ship<span class="text-gradient">Frame</span></span>
       }
     </span>
   `,
