@@ -104,6 +104,17 @@ export const EN: Content = {
     title: 'One disciplined lifecycle, every change',
     subtitle:
       'ShipFrame turns a request into a repeatable path — from context to a pull request backed by real proof.',
+    architecture: {
+      title: 'How it fits together',
+      subtitle: 'Hooks, an orchestrator and specialist agents, with gates where it matters.',
+      alt: 'Diagram: a prompt-router hook sends questions to a direct answer and real work to the orchestrator, which loads project context and delegates to plan, tests-first and implementation agents. A write guard asks for approval if the orchestrator edits directly. An independent reviewer approves or blocks the diff, proof-runner and deploy-evidence collect real output, and the result is a draft PR or MR with the evidence attached.',
+      points: [
+        'Entry: a prompt hook classifies each message. Questions get a direct answer; real work goes to the orchestrator.',
+        'Orchestration: the orchestrator loads WIKI.md, AGENTS.md and the project profile, then routes one of 23 intents. If it tries to edit files itself, a write guard asks you first.',
+        'Build: plan, then failing tests, then the smallest change that makes them pass.',
+        'Quality and delivery: an independent reviewer approves or blocks the diff, real command output is collected, and a draft PR/MR carries the evidence.',
+      ],
+    },
     steps: [
       { title: 'Refresh context', desc: 'Read wiki, agents and git state before touching code.' },
       {

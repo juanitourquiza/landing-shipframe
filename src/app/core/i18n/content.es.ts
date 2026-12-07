@@ -105,6 +105,17 @@ export const ES: Content = {
     title: 'Un ciclo disciplinado para cada cambio',
     subtitle:
       'ShipFrame convierte una petición en un camino repetible — desde el contexto hasta un pull request respaldado por pruebas reales.',
+    architecture: {
+      title: 'Cómo encaja todo',
+      subtitle: 'Hooks, un orquestador y agentes especialistas, con controles donde importan.',
+      alt: 'Diagrama: un hook clasifica cada mensaje; las preguntas se responden directo y el trabajo real va al orquestador, que carga el contexto del proyecto y delega en agentes de plan, tests primero e implementación. Un guard pide aprobación si el orquestador edita directo. Un revisor independiente aprueba o bloquea el diff, proof-runner y deploy-evidence recogen salida real y el resultado es un PR o MR borrador con la evidencia.',
+      points: [
+        'Entrada: un hook clasifica cada mensaje. Las preguntas se responden directo; el trabajo real va al orquestador.',
+        'Orquestación: el orquestador carga WIKI.md, AGENTS.md y el perfil del proyecto y elige uno de 23 intents. Si intenta editar archivos por su cuenta, un guard te pide aprobación.',
+        'Construcción: plan, luego tests que fallan, luego el cambio mínimo que los hace pasar.',
+        'Calidad y entrega: un revisor independiente aprueba o bloquea el diff, se recoge salida real de los comandos y un PR/MR borrador lleva la evidencia.',
+      ],
+    },
     steps: [
       {
         title: 'Refrescar contexto',
