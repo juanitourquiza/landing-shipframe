@@ -17,11 +17,11 @@ export const PAGES_EN: PagesContent = {
     title: 'From install to your first reviewed change in about 5 minutes',
     subtitle:
       'Install the toolkit, connect the agent you already use, then try three prompts that cover planning, implementation and review.',
-    duration: 'About 5 minutes · macOS or Linux · no account required',
+    duration: 'About 5 minutes · macOS, Linux or Windows · no account required',
     steps: [
       {
         title: 'Install ShipFrame',
-        desc: 'Pick one installer. Homebrew and npm are the quickest; the curl script works on any macOS or Linux shell.',
+        desc: 'Pick one installer. Homebrew and npm are the quickest; the curl script works on any macOS or Linux shell. On Windows, run npx from PowerShell with Git for Windows installed (or use WSL).',
         code: 'brew tap juanitourquiza/shipframe\nbrew install shipframe\n\n# or, without Homebrew\nnpx shipframe install --claude',
       },
       {
