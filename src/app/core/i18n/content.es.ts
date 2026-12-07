@@ -53,10 +53,28 @@ export const ES: Content = {
     ],
   },
   demo: {
-    eyebrow: 'Mira el resumen',
-    title: 'Conoce el flujo de ShipFrame de un vistazo',
+    eyebrow: 'Míralo funcionar',
+    title: 'Mira ShipFrame en un issue real',
     subtitle:
-      'Un resumen animado de 30 segundos de la landing, una terminal ilustrativa, las etapas del workflow y la evidencia de verificación.',
+      'Primero una ejecución real grabada sobre un repo público; después, un resumen animado de 30 segundos y una animación ilustrativa del workflow.',
+    real: {
+      title: 'Una ejecución real, sin editar',
+      subtitle:
+        'ShipFrame se instala con npx y Codex arregla un issue real de GitHub empezando por el test, y abre un PR borrador con la salida de los tests en rojo y en verde como evidencia. Grabado en un perfil limpio y acelerado 1,6×.',
+      playerLabel:
+        'Grabación real: ShipFrame y Codex arreglan el issue #1 de shipframe-demo empezando por el test',
+      stepsLabel: 'Qué pasa en la grabación',
+      steps: [
+        'Se clona el repo público shipframe-demo y se ejecuta npx shipframe@latest install --agents (skills y el bloque de workflow en AGENTS.md).',
+        'Se lee el issue #1: la lista muestra primero las tareas de prioridad baja.',
+        'Codex sigue el workflow de bugs de ShipFrame: agrega un test de regresión, muestra que falla, hace el arreglo mínimo y corre npm test hasta que pasan los cuatro tests.',
+        'Revisa su propio diff y escribe la descripción del PR con la salida real de los tests en rojo y en verde.',
+        'El cambio se commitea, se sube y se abre como pull request borrador.',
+      ],
+      issueLabel: 'Issue #1',
+      prLabel: 'El PR borrador resultante',
+      repoLabel: 'Pruébalo en el repo demo',
+    },
     playerLabel: 'Video de presentación de ShipFrame',
     transcriptLabel: 'Leer la descripción visual',
     transcriptNotice:
