@@ -1,6 +1,6 @@
 # ShipFrame
 
-Current version: v1.5.1
+Current version: v1.6.0
 
 > ShipFrame is an open-source AI coding workflow toolkit for teams that plan, prove and ship software changes with discipline. It turns natural-language development requests into a repeatable delivery lifecycle and works with Claude Code, Codex CLI, the curated ChatGPT/Codex plugin, OpenCode, the separate Herdr plugin and the native Hermes Agent plugin. Released under the MIT License.
 
@@ -21,7 +21,7 @@ To enable automatic AI PR/MR review, run `shipframe install --codex --pr-review 
 - **Repository:** https://github.com/juanitourquiza/shipframe
 - **ChatGPT/Codex plugin:** https://chatgpt.com/plugins/plugins_6a88e6256bb48191a343d39dace5e05c
 - **Landing page:** https://shipframe.hackeruna.com
-- **Current version:** v1.5.1
+- **Current version:** v1.6.0
 - **Maintainer:** hackeruna — contact j@hackeruna.com
 - **Optional memory:** supports optional repo-based Markdown memory through reviewed GitHub Draft PRs; Engram is an optional recommended companion
 
