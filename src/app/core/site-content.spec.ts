@@ -30,7 +30,8 @@ describe('ShipFrame landing content', () => {
       expect(content.nav.links.some((link) => link.id === 'reach')).toBe(false);
       expect(content.proof.commands).toHaveLength(3);
       expect(content.proof.useCases).toHaveLength(3);
-      expect(content.proof.disclaimer.toLowerCase()).toContain('telemetry');
+      expect(content.proof.disclaimer.toLowerCase()).toMatch(/telemetr/);
+      expect(content.proof.disclaimer).toContain('Google Analytics 4');
       expect(content.install.tabs.some((tab) => tab.id === 'hermes')).toBe(true);
       const hermesTab = content.install.tabs.find((tab) => tab.id === 'hermes');
       expect(hermesTab?.code).toContain('hermes plugins install shipframe');

@@ -83,4 +83,4 @@ Install once. Open `/skills`. Use ShipFrame workflows directly.
 
 ShipFrame emphasizes concrete verification over volatile public metrics. The optional `proof-runner` skill reads checklist items with explicit `Verify:` commands, defaults to dry-run, requires approval before execution, and treats a step as proven only when the command exits 0. Steps without `Verify:` remain unverifiable instead of being claimed as done.
 
-Private GitHub traffic or dashboard metrics can remain private operational signals; they should not be presented publicly as installs, active users, adoption, retention or telemetry. ShipFrame does not add telemetry, analytics or user tracking.
+Private GitHub traffic or dashboard metrics can remain private operational signals; they should not be presented publicly as installs, active users, adoption, retention or telemetry. The ShipFrame CLI, plugins and MCP server collect no telemetry, analytics or user data (https://github.com/juanitourquiza/shipframe/blob/main/PRIVACY.md); this website (shipframe.hackeruna.com) uses Google Analytics 4 to count visits and clicks.

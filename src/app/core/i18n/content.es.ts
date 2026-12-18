@@ -402,7 +402,7 @@ export const ES: Content = {
       },
     ],
     disclaimer:
-      'ShipFrame sigue sin agregar telemetry, analytics ni tracking de usuarios. Las métricas privadas pueden quedarse en dashboards privados; el copy público debe citar pruebas concretas en lugar de números volátiles de alcance.',
+      'El CLI, los plugins y el servidor MCP de ShipFrame no recolectan telemetría, analítica ni datos de usuarios (ver PRIVACY.md); este sitio usa Google Analytics 4 para contar visitas y clics. Las métricas privadas pueden quedarse en dashboards privados; el copy público debe citar pruebas concretas en lugar de números volátiles de alcance.',
   },
   audience: {
     eyebrow: 'Para quién es',
