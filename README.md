@@ -65,7 +65,7 @@ dist/landing-shipframe/browser/
 ├── robots.txt
 ├── sitemap.xml
 ├── site.webmanifest
-├── .htaccess           # Apache/Cloudways routing + caching
+├── .htaccess           # Apache routing + caching
 └── *.js / *.css        # hashed assets
 ```
 
@@ -77,23 +77,13 @@ npm run preview        # builds and serves at http://localhost:4300
 
 ---
 
-## ☁️ Deploy to Cloudways (`shipframe.hackeruna.com`)
+## ☁️ Deploy (`shipframe.hackeruna.com`)
 
 The site is static, so no Node runtime is required on the server.
 
-> **Automatic deploy:** every push to `main` builds and syncs to Cloudways via GitHub Actions
-> ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)). One-time SSH key + secrets
-> setup is documented in **[DEPLOY.md](DEPLOY.md)**. The steps below are the manual fallback.
-
-1. Build locally: `npm run build`.
-2. Upload the **contents of `dist/landing-shipframe/browser/`** (including the hidden `.htaccess`) to the application's web root on Cloudways (e.g. `public_html/`).
-   - Via SFTP/SCP:
-     ```bash
-     scp -r dist/landing-shipframe/browser/. user@server:/path/to/public_html/
-     ```
-   - Or zip and extract on the server. Make sure the dotfile `.htaccess` is included.
-3. Point the subdomain `shipframe.hackeruna.com` to that application in Cloudways and enable the free Let's Encrypt SSL.
-4. The bundled `.htaccess` handles: HTTPS redirect, legacy `/en` → `/`, `/es` trailing-slash normalization, gzip compression and long-lived asset caching.
+Every push to `main` builds the site and publishes it to a DigitalOcean droplet via GitHub Actions
+([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)), with automatic rollback if the
+production check fails. Secrets, server layout and manual rollback are in **[DEPLOY.md](DEPLOY.md)**.
 
 > Tip: after DNS resolves, validate rich results with Google's [Rich Results Test](https://search.google.com/test/rich-results) and submit `https://shipframe.hackeruna.com/sitemap.xml` in Google Search Console.
 

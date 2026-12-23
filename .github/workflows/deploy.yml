@@ -1,14 +1,14 @@
-name: Deploy to Cloudways
+name: Deploy to production
 
 on:
   push:
     branches: [main]
   workflow_dispatch: {}
 
-# Never run two production deploys at once; newer push wins.
+# Never run two production deploys at once; a running deploy always finishes.
 concurrency:
   group: deploy-production
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -16,6 +16,10 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HOST: ${{ secrets.DEPLOY_HOST }}
+      TARGET: ${{ secrets.DEPLOY_USER }}@${{ secrets.DEPLOY_HOST }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,173 +43,34 @@ jobs:
           done
           echo "Build output verified."
 
-      - name: Install sshpass
-        run: sudo apt-get update && sudo apt-get install -y sshpass
-
-      - name: Prepare remote deploy target
-        id: prepare
+      - name: Prepare SSH
         env:
-          SSHPASS: ${{ secrets.CLOUDWAYS_SSH_PASSWORD }}
-          SSH_HOST: ${{ secrets.CLOUDWAYS_SSH_HOST }}
-          SSH_USER: ${{ secrets.CLOUDWAYS_SSH_USER }}
-          SSH_PORT: ${{ secrets.CLOUDWAYS_SSH_PORT }}
-          REMOTE_PATH: ${{ secrets.CLOUDWAYS_REMOTE_PATH }}
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
         run: |
-          set -euo pipefail
-          ssh_opts=(-p "${SSH_PORT:-22}" -o StrictHostKeyChecking=accept-new -o PreferredAuthentications=password -o PubkeyAuthentication=no)
-          remote="${SSH_USER}@${SSH_HOST}"
-          remote_path="${REMOTE_PATH:-public_html}"
+          test -n "$HOST" && test -n "$KEY" && test -n "$KNOWN_HOSTS" || { echo "Missing DEPLOY_* secrets"; exit 1; }
+          install -m 700 -d ~/.ssh
+          install -m 600 /dev/null ~/.ssh/id_ed25519
+          printf '%s\n' "$KEY" > ~/.ssh/id_ed25519
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
 
-          if ! prepare_output=$(sshpass -e ssh "${ssh_opts[@]}" "$remote" \
-            "REMOTE_PATH=$(printf '%q' "$remote_path") bash -s" <<'REMOTE'
-          set -euo pipefail
-          cd "$REMOTE_PATH"
-
-          echo "Deploy user: $(id -un) ($(id -u):$(id -g))"
-          echo "Remote path: $(pwd)"
-          ls -ld . en es 2>/dev/null || true
-          stat -c '%n owner=%U group=%G mode=%a' . en es 2>/dev/null || true
-
-          # rsync creates temporary files inside every destination directory. If
-          # the deploy user cannot write inside en/ or es/, try to repair it; if
-          # only the index.html file is writable, deploy that file in place.
-          backup_root="${HOME:-}/deploy-quarantine"
-          if [ -z "${HOME:-}" ] || ! mkdir -p "$backup_root" 2>/dev/null; then
-            backup_root="$PWD/.deploy-quarantine"
-            mkdir -p "$backup_root"
-          fi
-
-          timestamp=$(date +%Y%m%d%H%M%S)
-          for dir in en es; do
-            [ -e "$dir" ] || continue
-            if [ -w "$dir" ]; then
-              echo "'$dir' is writable"
-              continue
-            fi
-
-            echo "'$dir' is not writable; attempting repair"
-
-            # The deploy user owns it but the mode lacks write permission.
-            if [ -O "$dir" ] && chmod u+rwx "$dir" 2>/dev/null && [ -w "$dir" ]; then
-              echo "Fixed mode on '$dir'"
-              continue
-            fi
-
-            # Passwordless sudo can repair ownership without manual intervention.
-            if sudo -n true 2>/dev/null; then
-              sudo -n chown -R "$(id -u):$(id -g)" "$dir" 2>/dev/null || true
-              sudo -n chmod -R u+rwX "$dir" 2>/dev/null || true
-              if [ -w "$dir" ]; then
-                echo "Fixed ownership/mode on '$dir' via sudo"
-                continue
-              fi
-            fi
-
-            # The directory is not writable, but the parent is. Swap the
-            # directory with a fresh one we own using
-            # renameat2(RENAME_EXCHANGE): it is atomic and only checks write
-            # access on the parent when both entries share it. The old content
-            # is left at a hidden .deploy-old-* path for manual cleanup.
-            if command -v python3 >/dev/null 2>&1 \
-              && python3 -c 'import ctypes; raise SystemExit(0 if hasattr(ctypes.CDLL(None), "renameat2") else 1)' 2>/dev/null; then
-              old_dir=".deploy-old-${dir}-${timestamp}"
-              mkdir "$old_dir"
-              if python3 -c 'import ctypes,os,sys; r=ctypes.CDLL(None,use_errno=True).renameat2(-100,sys.argv[1].encode(),-100,sys.argv[2].encode(),2); e=ctypes.get_errno(); print("renameat2:", "ok" if r==0 else os.strerror(e), file=sys.stderr); sys.exit(0 if r==0 else 1)' "$dir" "$old_dir"; then
-                echo "Swapped unwritable '$dir' with a fresh directory; old content at '$old_dir'"
-                continue
-              fi
-              rmdir "$old_dir" 2>/dev/null || true
-            fi
-
-            # The swap is preferred because locale directories now contain
-            # nested pages (e.g. es/quickstart/) that rsync --inplace cannot
-            # create inside an unwritable directory. Fall back to updating an
-            # existing writable index.html in place; nested pages then fail
-            # loudly in the locale sync step until ownership is fixed.
-            index="$dir/index.html"
-            if [ -f "$index" ]; then
-              stat -c '%n owner=%U group=%G mode=%a' "$index" || true
-              if [ -w "$index" ]; then
-                echo "INPLACE:$dir"
-                echo "'$dir' directory is not writable; will update '$index' in place"
-                continue
-              fi
-            fi
-
-            # Last resort: move it aside and let rsync recreate it. This only
-            # works when the directory itself is writable, so it usually fails
-            # for the condition we are trying to repair.
-            if mv "$dir" "${backup_root}/${dir}-${timestamp}" 2>/dev/null; then
-              echo "Quarantined '$dir' -> '${backup_root}/${dir}-${timestamp}'"
-              continue
-            fi
-
-            echo "'$dir' is not writable and '$index' is not writable either" >&2
-            echo "Fix ownership on Cloudways as the master user before deploying" >&2
-            exit 1
-          done
-
-          ls -ld . en es 2>/dev/null || true
-          REMOTE
-          ); then
-            printf '%s\n' "$prepare_output"
-            exit 1
-          fi
-          printf '%s\n' "$prepare_output"
-          inplace_dirs=$(printf '%s\n' "$prepare_output" | sed -n 's/^INPLACE://p' | tr '\n' ' ' | sed -E 's/[[:space:]]+$//')
-          echo "inplace_dirs=$inplace_dirs" >> "$GITHUB_OUTPUT"
-
-      - name: Deploy site root via rsync
-        env:
-          SSHPASS: ${{ secrets.CLOUDWAYS_SSH_PASSWORD }}
-          SSH_HOST: ${{ secrets.CLOUDWAYS_SSH_HOST }}
-          SSH_USER: ${{ secrets.CLOUDWAYS_SSH_USER }}
-          SSH_PORT: ${{ secrets.CLOUDWAYS_SSH_PORT }}
-          REMOTE_PATH: ${{ secrets.CLOUDWAYS_REMOTE_PATH }}
+      - name: Upload release
         run: |
-          rsync -rlvz --delete \
-            --exclude='.well-known' \
-            --exclude='/.deploy-old-*' \
-            --exclude='/.deploy-quarantine' \
-            --exclude='/en/' \
-            --exclude='/es/' \
-            -e "sshpass -e ssh -p ${SSH_PORT:-22} -o StrictHostKeyChecking=accept-new -o PreferredAuthentications=password -o PubkeyAuthentication=no" \
-            dist/landing-shipframe/browser/ \
-            "${SSH_USER}@${SSH_HOST}:${REMOTE_PATH:-public_html}/"
+          rsync -rlt --delete --exclude .htaccess --chmod=D755,F644 \
+            dist/landing-shipframe/browser/ "$TARGET:/srv/shipframe/web/releases/$GITHUB_SHA/"
 
-      - name: Deploy locale pages
-        env:
-          SSHPASS: ${{ secrets.CLOUDWAYS_SSH_PASSWORD }}
-          SSH_HOST: ${{ secrets.CLOUDWAYS_SSH_HOST }}
-          SSH_USER: ${{ secrets.CLOUDWAYS_SSH_USER }}
-          SSH_PORT: ${{ secrets.CLOUDWAYS_SSH_PORT }}
-          REMOTE_PATH: ${{ secrets.CLOUDWAYS_REMOTE_PATH }}
-          INPLACE_DIRS: ${{ steps.prepare.outputs.inplace_dirs }}
+      - name: Activate release
+        id: activate
         run: |
-          set -euo pipefail
-          ssh_command="sshpass -e ssh -p ${SSH_PORT:-22} -o StrictHostKeyChecking=accept-new -o PreferredAuthentications=password -o PubkeyAuthentication=no"
-          for dir in en es; do
-            case " ${INPLACE_DIRS:-} " in
-              *" $dir "*)
-                echo "Updating $dir/index.html in place (directory is not writable)"
-                rsync -rlvz --inplace \
-                  -e "$ssh_command" \
-                  "dist/landing-shipframe/browser/$dir/" \
-                  "${SSH_USER}@${SSH_HOST}:${REMOTE_PATH:-public_html}/$dir/"
-                ;;
-              *)
-                rsync -rlvz --delete \
-                  -e "$ssh_command" \
-                  "dist/landing-shipframe/browser/$dir/" \
-                  "${SSH_USER}@${SSH_HOST}:${REMOTE_PATH:-public_html}/$dir/"
-                ;;
-            esac
-          done
+          # shellcheck disable=SC2029
+          ssh "$TARGET" "bash -s -- activate $GITHUB_SHA" < scripts/activate-release.sh
 
       - name: Smoke check (production)
         run: |
           set -euo pipefail
           base="https://shipframe.hackeruna.com"
+          # Always test the server we just deployed to, whatever DNS says.
+          curl() { command curl --resolve "shipframe.hackeruna.com:443:$HOST" "$@"; }
 
           for path in "/" "/es/" "/quickstart/" "/agents/" "/compare/" \
             "/es/quickstart/" "/es/agents/" "/es/compare/" "/llms.txt"; do
@@ -241,3 +106,7 @@ jobs:
               [ "$code" = "200" ]
             done <<< "$assets"
           done
+
+      - name: Roll back if the smoke check failed
+        if: failure() && steps.activate.outcome == 'success'
+        run: ssh "$TARGET" "bash -s -- rollback" < scripts/activate-release.sh
